@@ -1,100 +1,125 @@
-import React from 'react';
-import {SafeAreaView,View,Text,FlatList,StyleSheet, Pressable,
-} from 'react-native';
-import {router} from 'expo-router';
+
+import React, { useState, useCallback } from "react";
+
+import {
+    View,
+    Text,
+    FlatList,
+    Button,
+    StyleSheet,
+    Alert
+} from "react-native";
+
+import { useFocusEffect } from "expo-router";
+
+import {
+    consultarUsuarios,
+    eliminarUsuario
+} from "../services/usuariosService";
 
 export default function ConsultaUsuariosScreen() {
 
-  const usuarios = [
-    { id: '1', nombre: 'Isay Guerra', edad: 22 },
-    { id: '2', nombre: 'Ana López', edad: 19 },
-    { id: '3', nombre: 'Carlos Gonzalez', edad: 25 },
-  ];
+    const [usuarios, setUsuarios] = useState([]);
 
-  const renderTarjeta = ({ item }) => (
+    // Cargar usuarios al entrar a la pantalla
+    const cargarUsuarios = async () => {
+        const datos = await consultarUsuarios();
+        setUsuarios(datos);
+    };
 
-    <Pressable
-    onPress={()=>router.push({pathname:'/detalle',
-                            params:{id:item.id, nombre:item.nombre, edad:item.edad}
-    })}>
+    useFocusEffect(
+        useCallback(() => {
+            cargarUsuarios();
+        }, [])
+    );
 
-    <View style={styles.card}>
-      <Text style={styles.nombre}>{item.nombre}</Text>
-      <View style={styles.linea}></View>
-      <Text style={styles.info}>Edad: {item.edad} años </Text>
-    </View>
+    // Eliminar usuario
+    const borrarUsuario = async (id) => {
 
-    </Pressable>
-  );
+        try {
+            await eliminarUsuario(id);
+            await cargarUsuarios();
 
-  return (
+            Alert.alert("Éxito", "Usuario eliminado");
 
-    <SafeAreaView style={styles.container}>
+        } catch (error) {
+            Alert.alert("Error", error.message);
+        }
+    };
 
-      <Text style={styles.titulo}>
-        Lista de Usuarios
-      </Text>
+    return (
+        <View style={styles.container}>
 
-      <FlatList
-        data={usuarios}
-        keyExtractor={(item) => item.id}
-        renderItem={renderTarjeta}
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 20 }}
-      />
+            <Text style={styles.titulo}>
+                Consulta de usuarios
+            </Text>
 
-    </SafeAreaView>
-  );
-  
+            <FlatList
+                data={usuarios}
+                keyExtractor={(item) => item.id}
+                ListEmptyComponent={
+                    <Text style={styles.vacio}>
+                        No hay usuarios registrados
+                    </Text>
+                }
+                renderItem={({ item }) => (
+
+                    <View style={styles.tarjeta}>
+
+                        <Text style={styles.nombre}>
+                            Nombre: {item.nombre}
+                        </Text>
+
+                        <Text>
+                            Edad: {item.edad}
+                        </Text>
+
+                        <Button
+                            title="Eliminar"
+                            color="red"
+                            onPress={() => borrarUsuario(item.id)}
+                        />
+
+                    </View>
+
+                )}
+            />
+
+        </View>
+    );
 }
 
 const styles = StyleSheet.create({
 
-  container: {
-    flex: 1,
-    backgroundColor: '#F5F7FA',
-    padding: 20,
-  },
-
-  titulo: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    textAlign: 'center',
-    color: '#1F2937',
-    marginBottom: 20,
-  },
-
-  card: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 15,
-    padding: 18,
-    marginBottom: 15,
-    elevation: 4,
-
-    shadowColor: '#000',
-    shadowOpacity: 0.15,
-    shadowRadius: 5,
-    shadowOffset: {
-      width: 0,
-      height: 3,
+    container: {
+        flex: 1,
+        padding: 20,
+        backgroundColor: "#fff"
     },
-  },
 
-  nombre: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#2563EB',
-  },
+    titulo: {
+        fontSize: 24,
+        fontWeight: "bold",
+        textAlign: "center",
+        marginBottom: 20
+    },
 
-  linea: {
-    height: 1,
-    backgroundColor: '#E5E7EB',
-    marginVertical: 10,
-  },
+    tarjeta: {
+        padding: 15,
+        borderWidth: 1,
+        borderColor: "#ccc",
+        borderRadius: 8,
+        marginBottom: 10
+    },
 
-  info: {
-    fontSize: 16,
-    color: '#4B5563',
-  },
+    nombre: {
+        fontWeight: "bold",
+        fontSize: 16
+    },
+
+    vacio: {
+        textAlign: "center",
+        marginTop: 30
+    }
 
 });
