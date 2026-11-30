@@ -1,13 +1,45 @@
-import React, { useState } from 'react';
-import {View,SafeAreaView,Text,TextInput,Pressable,StyleSheet,} from 'react-native';
 
-export default function App() {
+import React, { useState, useRef } from 'react';
+import {View,SafeAreaView,Text,TextInput,Pressable,StyleSheet,Alert,Keyboard} from 'react-native';
+
+import { registrarUsuario } from '../services/usuariosService';
+
+export default function AltaUsuariosScreen() {
   const [nombre, setNombre] = useState('');
   const [edad, setEdad] = useState('');
 
+  const nombreRef = useRef(null);
+  const edadRef = useRef(null);
+
+  
+  const guardar = async () => {
+   try {
+      Keyboard.dismiss();
+
+      await registrarUsuario(nombre, edad);
+
+      setNombre('');
+      setEdad('');
+
+      nombreRef.current?.blur();
+      edadRef.current?.blur();
+      Keyboard.dismiss();
+
+      Alert.alert(
+        'Éxito',
+        'Usuario registrado correctamente'
+      );
+
+    } catch (error) {
+      Keyboard.dismiss();
+      Alert.alert('Error', error.message);
+   }
+
+};
+
+
   return (
     <SafeAreaView style={styles.container}>
-
       <View style={styles.card}>
 
         <Text style={styles.titulo}>
@@ -15,6 +47,7 @@ export default function App() {
         </Text>
 
         <TextInput
+          ref={nombreRef}
           style={styles.input}
           placeholder="Nombre del usuario"
           value={nombre}
@@ -22,21 +55,24 @@ export default function App() {
         />
 
         <TextInput
+          ref={edadRef}
           style={styles.input}
           placeholder="Edad del usuario"
-          keyboardType="numeric"
+          keyboardType="number-pad"
           value={edad}
-          onChangeText={setEdad}
+          onChangeText={(texto) => setEdad(texto.replace(/[^0-9]/g, ''))}
         />
 
-        <Pressable style={styles.boton}>
+        <Pressable
+          style={styles.boton}
+          onPress={guardar}
+        >
           <Text style={styles.textoBoton}>
             Agregar Usuario
           </Text>
         </Pressable>
 
       </View>
-
     </SafeAreaView>
   );
 }
@@ -56,7 +92,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     padding: 25,
     borderRadius: 15,
-    elevation: 5, 
+    elevation: 5,
     shadowColor: '#000',
     shadowOpacity: 0.15,
     shadowRadius: 8,

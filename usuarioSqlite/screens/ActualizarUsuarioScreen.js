@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { SafeAreaView,View,Text, TextInput, Pressable, StyleSheet,} from 'react-native';
-import { useLocalSearchParams } from 'expo-router';
-
+import { SafeAreaView,View,Text, TextInput, Pressable, StyleSheet,Alert} from 'react-native';
+import { useLocalSearchParams, router } from 'expo-router';
+import { actualizarUsuario as actualizarUsuarioServicio } from '../services/usuariosService';
 
 
 export default function ActualizarUsuarioScreen() {
@@ -11,11 +11,29 @@ export default function ActualizarUsuarioScreen() {
   const [nombre, setNombre] = useState(params.nombre);
   const [edad, setEdad] = useState(params.edad);
 
-  const actualizarUsuario=()=>{}
+  const actualizarUsuario = async () => {
+  try {
+    await actualizarUsuarioServicio(
+      Number(params.id),
+      nombre,
+      edad
+    );
 
+    Alert.alert(
+      'Éxito',
+      'Usuario actualizado correctamente',
+      [
+        {
+          text: 'Aceptar',
+          onPress: () => router.back()
+        }
+      ]
+    );
 
-
-
+  } catch (error) {
+    Alert.alert('Error', error.message);
+  }
+};
 
 
   return (

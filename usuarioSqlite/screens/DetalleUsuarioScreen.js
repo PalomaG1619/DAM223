@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { SafeAreaView,View,Text,StyleSheet,Pressable,Modal,} from 'react-native';
+import { SafeAreaView,View,Text,StyleSheet,Pressable,Modal,Alert} from 'react-native';
 import { useLocalSearchParams,router } from 'expo-router';
-
+import {eliminarUsuario} from '../services/usuariosService';
 export default function DetalleUsuarioScreen() {
 
   const {id, nombre, edad}= useLocalSearchParams();
@@ -18,10 +18,23 @@ export default function DetalleUsuarioScreen() {
 
 
   // Confirmar la eliminación
-  const confirmarEliminacion = () => {
-    console.log('Eliminar usuario:', id);
+ const confirmarEliminacion = async () => {
+  try {
+    await eliminarUsuario(Number(id));
+
     setModalVisible(false);
-  };
+
+    Alert.alert(
+      'Éxito',
+      'Usuario eliminado correctamente'
+    );
+
+    router.back();
+
+  } catch (error) {
+    Alert.alert('Error', error.message);
+  }
+};
 
 
   return (
